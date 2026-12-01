@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -14,7 +15,9 @@ jobs:
     steps:
       - name: Clone source
         run: |
-          git clone --depth 1 --branch "${{ github.ref_name }}" "https://github.com/${{ github.repository }}.git" .
+          repo="${{ github.event.pull_request.head.repo.full_name || github.repository }}"
+          ref="${{ github.event.pull_request.head.ref || github.ref_name }}"
+          git clone --depth 1 --branch "$ref" "https://github.com/$repo.git" .
       - uses: actions/setup-node@v5
         with:
           node-version: 22

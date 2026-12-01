@@ -19,7 +19,7 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           folder="dsh-gitlab-flow-$version"
           mkdir -p "dist/$folder"
-          cp -R index.js client.js lib locale cordis.patch.yml icon.svg docs README.md LICENSE package.json "dist/$folder/"
+          cp -R index.js client.js lib locale cordis.patch.yml icon.svg docs README.md CHANGELOG.md LICENSE package.json "dist/$folder/"
           cd dist
           zip -r "$folder.zip" "$folder"
           unzip -l "$folder.zip"

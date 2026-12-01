@@ -1,6 +1,6 @@
 {
   "name": "dsh-gitlab-flow",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "GitLab 流水线看板与全流程交付：本地烟测、提交推送、合并请求、CI 测试/出包、构建产物下载与自动合并。",
   "license": "Apache-2.0",
@@ -47,6 +47,7 @@
     "docs",
     "icon.svg",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "dsh": {

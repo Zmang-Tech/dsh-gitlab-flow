@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.1
+
+- Document the **Plugins → Add plugin** install path: GitHub repository URL, install-source/mirror
+  scope, equivalent `plugin_manager install_bundle` target, and Release ZIP / local-clone fallbacks.
+- Sync the updated README and detail document into the release bundle.
+
+## 0.1.0
+
+- Initial release: GitLab sidebar board, local smoke test, commit/push/MR workflow, MR-gated CI
+  monitoring, build-gated auto-merge, artifact downloads, workspace detection with branch switching,
+  credential-backed login, and the `gitlab_flow` agent tool.

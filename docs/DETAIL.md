@@ -4,34 +4,48 @@
 
 ## 安装
 
-### 方式一：插件页「添加插件」
+### 方式一：从 npm 安装（推荐）
 
-DSH 的 **插件 → 添加插件** 对话框支持三种输入：npm 包名、Git 仓库地址、本地目录绝对路径。本插件**没有发布到 npm**，因此使用 GitHub 仓库地址：
+本插件已发布到 npm：[`dsh-gitlab-flow`](https://www.npmjs.com/package/dsh-gitlab-flow)。
 
 1. 打开 **插件 → 添加插件**。
-2. 在「包名或地址」输入：
+2. 在「包名或地址」直接输入：
 
    ```text
-   https://github.com/201831771214/dsh-gitlab-flow
+   dsh-gitlab-flow
    ```
 
-3. 「安装源」保持默认，或选择“中国大陆镜像源”。安装源只决定 npm 依赖从哪个源下载；本插件没有 npm 依赖，镜像源不能代替 GitHub 仓库本身的访问。
+3. 「安装源」选择默认的 npm 官方源，或选择“中国大陆镜像源”。插件已同步到 `registry.npmmirror.com`；如果镜像尚未同步到最新版本，可先用官方源或稍后重试。
 4. 点击「安装」，等待下载、选择并激活；如提示是否启用，确认启用。刷新页面后左侧栏应出现 GitLab 图标。
 
-如果网络无法访问 GitHub，请改用下面的 Release ZIP 或本地克隆目录，镜像源无法下载 GitHub 仓库。
+Agent 会话中同样可以执行：
 
-Agent 会话中也可以直接使用同一个 GitHub 地址：
+```text
+plugin_manager install_bundle target = "dsh-gitlab-flow"
+```
+
+### 方式二：从 GitHub 地址安装
+
+如果希望安装最新源码而不是 npm 发布版，可以在「包名或地址」输入 GitHub 仓库地址：
+
+```text
+https://github.com/201831771214/dsh-gitlab-flow
+```
+
+「安装源」只决定 npm 依赖从哪个源下载；本插件没有 npm 依赖，镜像源不能代替 GitHub 仓库本身的访问。GitHub 无法访问时，请改用 npm、Release ZIP 或本地克隆目录。
+
+Agent 会话中对应的目标为：
 
 ```text
 plugin_manager install_bundle target = "https://github.com/201831771214/dsh-gitlab-flow"
 ```
 
-### 方式二：Release ZIP
+### 方式三：Release ZIP
 
 从 [GitHub Releases](https://github.com/201831771214/dsh-gitlab-flow/releases) 下载
 `dsh-gitlab-flow-<version>.zip`，解压后得到 `dsh-gitlab-flow-<version>/` 目录，再在 **插件 → 添加插件** 中选择该目录。
 
-### 方式三：本地克隆
+### 方式四：本地克隆
 
 ```bash
 git clone https://github.com/201831771214/dsh-gitlab-flow.git

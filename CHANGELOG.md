@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- Publish the bundle to npm as `dsh-gitlab-flow`; the Add plugin dialog now installs it by bare
+  package name (npm official or the mainland-China mirror).
+- Document npm, GitHub, Release ZIP and local-clone installation paths.
+
 ## 0.1.1
 
 - Document the **Plugins → Add plugin** install path: GitHub repository URL, install-source/mirror

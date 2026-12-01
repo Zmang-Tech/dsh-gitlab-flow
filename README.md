@@ -37,11 +37,33 @@ merge — plus the model-facing `gitlab_flow` tool.
 The package is a DSH bundle whose `cordis.patch.yml` inserts the `gitlab-flow` Host row and whose
 `dsh.client` declaration loads `client.js` into the Web GUI.
 
-### From the Add plugin dialog
+### From npm (recommended)
 
-DSH's **Plugins → Add plugin** dialog accepts a package name, a Git repository address, or an
-absolute local directory path. This plugin is **not published on npm**, so install it from the GitHub
-address:
+The package is published as **`dsh-gitlab-flow`** on npm:
+<https://www.npmjs.com/package/dsh-gitlab-flow>.
+
+1. Open **Plugins → Add plugin**.
+2. Enter the bare package name:
+
+   ```text
+   dsh-gitlab-flow
+   ```
+
+3. Choose the npm registry in **安装源 / Install source**: the default npm registry or the mainland
+   China mirror (`npmmirror`). The package is synced to `registry.npmmirror.com`; if the mirror has
+   not caught up yet, install from the default source first or retry shortly.
+4. Click **安装 / Install** and wait for activation.
+
+From an agent session the same install is:
+
+```text
+plugin_manager install_bundle target = "dsh-gitlab-flow"
+```
+
+### From the Add plugin dialog (Git repository)
+
+DSH's **Plugins → Add plugin** dialog also accepts a Git repository address, which is useful when
+you want the latest source instead of the npm release:
 
 1. Open **Plugins → Add plugin**.
 2. Paste the repository address into **包名或地址 / Package or address**:
@@ -63,8 +85,8 @@ The same GitHub address works with the agent tool:
 plugin_manager install_bundle target = "https://github.com/201831771214/dsh-gitlab-flow"
 ```
 
-If GitHub is unreachable from your network, use the release ZIP or a locally cloned directory
-below instead; the registry mirror cannot download a GitHub-hosted repository.
+If GitHub is unreachable from your network, use npm above, the release ZIP, or a locally cloned
+directory below.
 
 ### From a git checkout (recommended for development)
 

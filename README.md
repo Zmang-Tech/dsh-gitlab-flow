@@ -52,14 +52,12 @@ plugin_manager install_bundle target = "<absolute path to the cloned directory>"
 The checkout itself is the bundle root (`package.json`, `index.js`, `client.js`). Reload the Web GUI
 after installation.
 
-### From a packed archive
+### From the release zip
 
-```bash
-npm pack
-```
-
-The generated `dsh-gitlab-flow-<version>.tgz` contains the runtime files listed in `package.json`.
-Unpack it into a directory and add that directory in **Plugins → Add plugin**.
+Download `dsh-gitlab-flow-<version>.zip` from
+[GitHub Releases](https://github.com/201831771214/dsh-gitlab-flow/releases), unpack it, and add the
+extracted `dsh-gitlab-flow-<version>/` folder in **Plugins → Add plugin**. The zip contains the
+runtime files listed in `package.json` (no tests or repository metadata).
 
 ## First run
 
@@ -105,7 +103,8 @@ auto-merge off, PAT auth, workspace detection/branch switching and the registere
 `tests/client/harness.js` stubs React and the Host bridge, then checks both slot registrations,
 locale parity and renders the board for every key state.
 
-GitHub Actions runs the same checks on Node 22 for pushes and pull requests (`.github/workflows/ci.yml`).
+GitHub Actions runs the same checks on pushes and pull requests, and `.github/workflows/release.yml`
+builds the release zip when a `v*` tag is pushed.
 
 ## Layout
 

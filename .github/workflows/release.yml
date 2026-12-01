@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone source
+        run: |
+          git clone --depth 1 --branch "${{ github.ref_name }}" "https://github.com/${{ github.repository }}.git" .
+      - name: Build plugin zip
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          folder="dsh-gitlab-flow-$version"
+          mkdir -p "dist/$folder"
+          cp -R index.js client.js lib locale cordis.patch.yml icon.svg docs README.md LICENSE package.json "dist/$folder/"
+          cd dist
+          zip -r "$folder.zip" "$folder"
+          unzip -l "$folder.zip"
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "dist/dsh-gitlab-flow-$version.zip" \
+            --title "dsh-gitlab-flow $GITHUB_REF_NAME" \
+            --notes "Extract the zip, then add the extracted folder in DSH Plugins → Add plugin. See README for setup."

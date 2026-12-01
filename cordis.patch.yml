@@ -1,0 +1,5 @@
+# dsh-gitlab-flow bundle: the row loads the Host half (routes + agent tool);
+# its package.json `dsh.client` declaration makes the web app load client.js.
+- insert:
+    - id: gitlab-flow
+      name: dsh-gitlab-flow

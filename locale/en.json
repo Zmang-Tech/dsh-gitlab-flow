@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "GitLab pipelines",
+    "description": "A GitLab delivery board that runs a local sandbox smoke test, commits and pushes, opens a merge request, follows CI functional/full tests and the build artifact, then merges automatically; includes job logs, cancel/retry/play and artifact downloads.",
+    "detail": "docs/DETAIL.md"
+  }
+}

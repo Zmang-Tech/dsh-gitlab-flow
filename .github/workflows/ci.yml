@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Host integration tests
+        run: node --test tests/mock-gitlab.test.mjs tests/host-flow.test.mjs
+      - name: Client contract harness
+        run: node tests/client/harness.js
+      - name: CSS class coverage
+        run: node tests/client/check-classes.js
+      - name: Syntax check
+        run: |
+          node --check index.js
+          node --check client.js
+          for file in lib/*.js; do node --check "$file"; done

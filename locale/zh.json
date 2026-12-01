@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "GitLab 流水线",
+    "description": "从本地沙箱烟测、提交推送、合并请求到 CI 功能/全量测试、构建出包与自动合并的 GitLab 全流程看板；支持 Job 日志、取消/重试/运行与构建产物下载。",
+    "detail": "docs/DETAIL.md"
+  }
+}

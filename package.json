@@ -1,13 +1,15 @@
 {
   "name": "dsh-gitlab-flow",
   "version": "0.1.1",
-  "private": true,
   "description": "GitLab 流水线看板与全流程交付：本地烟测、提交推送、合并请求、CI 测试/出包、构建产物下载与自动合并。",
   "license": "Apache-2.0",
   "author": "201831771214",
   "type": "module",
   "main": "index.js",
   "icon": "./icon.svg",
+  "publishConfig": {
+    "access": "public"
+  },
   "homepage": "https://github.com/201831771214/dsh-gitlab-flow#readme",
   "repository": {
     "type": "git",

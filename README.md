@@ -184,6 +184,25 @@ builds the release zip when a `v*` tag is pushed.
 - Development verification uses the mock GitLab server and the plugin's own harnesses; real-instance
   conventions (2FA, custom CI rules, approval rules) still need to be confirmed with your GitLab.
 
+## Troubleshooting
+
+### `ENOENT` under an old local-directory path after switching to npm
+
+If you first installed from a local directory, removed it, and then installed `dsh-gitlab-flow`
+from npm, a running DSH process can keep the old resolved path cached. The package page may show
+`Plugin metadata ... ENOENT: no such file or directory, scandir '<old directory>\locale'` even
+though the npm package is installed correctly.
+
+- Restart DSH; the next boot resolves the package from the profile's npm dependency.
+- Or temporarily make the old path point at the installed package. On Windows, with the old
+  directory removed:
+
+  ```powershell
+  New-Item -ItemType Junction -Path '<old directory>' -Target '<profile>\node_modules\dsh-gitlab-flow'
+  ```
+
+- The plugin page and `gitlab_flow` tool start working immediately after the path resolves.
+
 ## Security
 
 Passwords, tokens and session cookies stay in the Host's `ctx.credentials` store and are never sent

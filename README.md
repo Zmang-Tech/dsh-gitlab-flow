@@ -37,7 +37,36 @@ merge — plus the model-facing `gitlab_flow` tool.
 The package is a DSH bundle whose `cordis.patch.yml` inserts the `gitlab-flow` Host row and whose
 `dsh.client` declaration loads `client.js` into the Web GUI.
 
-### From a git checkout (recommended)
+### From the Add plugin dialog
+
+DSH's **Plugins → Add plugin** dialog accepts a package name, a Git repository address, or an
+absolute local directory path. This plugin is **not published on npm**, so install it from the GitHub
+address:
+
+1. Open **Plugins → Add plugin**.
+2. Paste the repository address into **包名或地址 / Package or address**:
+
+   ```text
+   https://github.com/201831771214/dsh-gitlab-flow
+   ```
+
+3. Leave **安装源 / Install source** at the default (or choose the mainland-China mirror). The
+   source only selects the npm registry used for package dependencies; this plugin has no npm
+   dependencies, and a registry mirror does **not** replace GitHub access for the repository itself.
+4. Click **安装 / Install** and wait for the plugin to be downloaded, selected and activated. If DSH
+   asks whether to enable it, confirm; the `gitlab-flow` row should be active and the GitLab icon
+   appears in the sidebar after a page refresh.
+
+The same GitHub address works with the agent tool:
+
+```text
+plugin_manager install_bundle target = "https://github.com/201831771214/dsh-gitlab-flow"
+```
+
+If GitHub is unreachable from your network, use the release ZIP or a locally cloned directory
+below instead; the registry mirror cannot download a GitHub-hosted repository.
+
+### From a git checkout (recommended for development)
 
 ```bash
 git clone https://github.com/201831771214/dsh-gitlab-flow.git

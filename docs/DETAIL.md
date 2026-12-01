@@ -4,11 +4,40 @@
 
 ## 安装
 
+### 方式一：插件页「添加插件」
+
+DSH 的 **插件 → 添加插件** 对话框支持三种输入：npm 包名、Git 仓库地址、本地目录绝对路径。本插件**没有发布到 npm**，因此使用 GitHub 仓库地址：
+
+1. 打开 **插件 → 添加插件**。
+2. 在「包名或地址」输入：
+
+   ```text
+   https://github.com/201831771214/dsh-gitlab-flow
+   ```
+
+3. 「安装源」保持默认，或选择“中国大陆镜像源”。安装源只决定 npm 依赖从哪个源下载；本插件没有 npm 依赖，镜像源不能代替 GitHub 仓库本身的访问。
+4. 点击「安装」，等待下载、选择并激活；如提示是否启用，确认启用。刷新页面后左侧栏应出现 GitLab 图标。
+
+如果网络无法访问 GitHub，请改用下面的 Release ZIP 或本地克隆目录，镜像源无法下载 GitHub 仓库。
+
+Agent 会话中也可以直接使用同一个 GitHub 地址：
+
+```text
+plugin_manager install_bundle target = "https://github.com/201831771214/dsh-gitlab-flow"
+```
+
+### 方式二：Release ZIP
+
+从 [GitHub Releases](https://github.com/201831771214/dsh-gitlab-flow/releases) 下载
+`dsh-gitlab-flow-<version>.zip`，解压后得到 `dsh-gitlab-flow-<version>/` 目录，再在 **插件 → 添加插件** 中选择该目录。
+
+### 方式三：本地克隆
+
 ```bash
 git clone https://github.com/201831771214/dsh-gitlab-flow.git
 ```
 
-在 DSH 的 **插件 → 添加插件** 中选择该目录，或在 Agent 会话中执行 `plugin_manager install_bundle`，目标填克隆目录的绝对路径。安装后刷新 Web GUI。
+在 **插件 → 添加插件** 中选择克隆目录，或在 Agent 会话中执行 `plugin_manager install_bundle`，目标填克隆目录的绝对路径。安装后刷新 Web GUI。
 
 ## 首次使用
 

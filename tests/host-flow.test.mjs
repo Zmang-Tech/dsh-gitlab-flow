@@ -423,6 +423,11 @@ test('host: PAT login, blank-secret relogin, test_connection and settings save',
       smokeCommand: 'node smoke.js',
     })
     assert.equal(relogin.connection.authMode, 'token')
+    const revealed = await engine.revealCredentials()
+    assert.equal(revealed.token, 'mock-pat')
+    assert.equal(revealed.password, '')
+    const safeSnapshot = JSON.stringify(await engine.snapshot(true))
+    assert.equal(safeSnapshot.includes('mock-pat'), false)
     const settings = await engine.saveSettings({ smokeTimeoutMs: 12000 })
     assert.equal(settings.config.smokeTimeoutMs, 12000)
     await assert.rejects(
@@ -500,6 +505,8 @@ test('host: registered Fetch routes serve state, action, job log and artifact', 
       ciTimeoutMs: 20000,
     })
     assert.equal(loginResult.snapshot.connection.username, 'dev')
+    const revealed = await action('reveal_credentials')
+    assert.equal(revealed.credentials.password, 'secret')
     await action('start_flow')
     const snapshot = await waitFor(async () => {
       const response = await stateRoute.fetch(new Request('http://localhost/api/gitlab-flow/state?refresh=1'))

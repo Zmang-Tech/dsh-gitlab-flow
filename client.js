@@ -56,6 +56,8 @@ window.__ModuleLoader__.load({
       'common.none': '无',
       'common.unknown': '未知',
       'common.openGitLab': '在 GitLab 打开',
+      'common.showSecret': '显示密码',
+      'common.hideSecret': '隐藏密码',
       'status.idle': '空闲',
       'status.running': '运行中',
       'status.pending': '等待中',
@@ -312,6 +314,8 @@ window.__ModuleLoader__.load({
       'common.none': 'None',
       'common.unknown': 'Unknown',
       'common.openGitLab': 'Open in GitLab',
+      'common.showSecret': 'Show password',
+      'common.hideSecret': 'Hide password',
       'status.idle': 'Idle',
       'status.running': 'Running',
       'status.pending': 'Pending',
@@ -1232,6 +1236,24 @@ window.__ModuleLoader__.load({
 .glf-label {
   font-size: 12.5px;
   color: var(--glf-text-2);
+}
+.glf-secret-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--glf-text-3);
+  cursor: pointer;
+}
+.glf-secret-toggle:hover,
+.glf-secret-toggle:focus-visible {
+  color: var(--glf-text);
+  background: var(--glf-hover);
 }
 .glf-input,
 .glf-select {
@@ -2224,6 +2246,55 @@ window.__ModuleLoader__.load({
         error ? h('p', { className: 'glf-field-error', role: 'alert' }, error) : null)
     }
 
+    /** Password/token input with a show/hide eye toggle. */
+    function SecretField(props) {
+      const [visible, setVisible] = useState(false)
+      const id = props.id
+      const describedBy = [props.error ? id + '-error' : '', props.hint ? id + '-hint' : ''].filter(Boolean).join(' ') || undefined
+      const label = visible ? props.t('common.hideSecret') : props.t('common.showSecret')
+      const eye = [
+        h('path', { key: 'eye', d: 'M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z' }),
+        h('circle', { key: 'pupil', cx: 12, cy: 12, r: 3 }),
+      ]
+      if (visible) eye.push(h('line', { key: 'slash', x1: 3, y1: 3, x2: 21, y2: 21 }))
+      return h('div', { className: 'glf-field' },
+        h('div', { className: 'glf-field-head' },
+          h('label', { className: 'glf-label', htmlFor: id }, props.label),
+          h('button', {
+            type: 'button',
+            className: 'glf-secret-toggle',
+            'aria-label': label,
+            'aria-pressed': visible ? 'true' : 'false',
+            title: label,
+            onClick: function () { setVisible(function (value) { return !value }) },
+          }, h('svg', {
+            width: 16,
+            height: 16,
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
+            strokeWidth: 1.8,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': 'true',
+          }, eye))),
+        h('input', {
+          id: id,
+          className: 'glf-input',
+          type: visible ? 'text' : 'password',
+          value: props.value,
+          placeholder: props.placeholder,
+          autoComplete: props.autoComplete || 'off',
+          spellCheck: false,
+          disabled: !!props.disabled,
+          'aria-invalid': props.error ? 'true' : undefined,
+          'aria-describedby': describedBy,
+          onChange: function (event) { props.onChange(event.target.value) },
+        }),
+        props.hint ? h('p', { id: id + '-hint', className: 'glf-hint' }, props.hint) : null,
+        props.error ? h('p', { id: id + '-error', className: 'glf-field-error', role: 'alert' }, props.error) : null)
+    }
+
     function SwitchField(props) {      return h('div', { className: 'glf-field glf-field-switch' },
         h('label', { className: 'glf-switch', htmlFor: props.id },
           h('input', {
@@ -2494,13 +2565,13 @@ window.__ModuleLoader__.load({
             error: errors.username,
             autoComplete: 'username',
           }),
-          h(TextField, {
+          h(SecretField, {
+            t: t,
             id: 'glf-login-password',
             label: t('login.password'),
             value: form.password,
             onChange: function (value) { updateField('password', value) },
             error: errors.password,
-            type: 'password',
             autoComplete: 'current-password',
           }),
           showToken
@@ -3459,6 +3530,24 @@ window.__ModuleLoader__.load({
       const [errors, setErrors] = useState({})
       const [flow, setFlow] = useState(function () { return configToFlowForm(config) })
       const [flowErrors, setFlowErrors] = useState({})
+      const secretsRequestedRef = useRef(false)
+
+      useEffect(function () {
+        if (!connection || secretsRequestedRef.current) return undefined
+        secretsRequestedRef.current = true
+        let alive = true
+        postAction('reveal_credentials', {}).then(function (value) {
+          if (!alive || !value || !value.credentials) return
+          const password = typeof value.credentials.password === 'string' ? value.credentials.password : ''
+          const token = typeof value.credentials.token === 'string' ? value.credentials.token : ''
+          if (!password && !token) return
+          setForm(function (previous) {
+            if (previous.password || previous.token) return previous
+            return Object.assign({}, previous, { password: password, token: token })
+          })
+        }).catch(function () {})
+        return function () { alive = false }
+      }, [connection ? String(connection.baseUrl || '') + '|' + String(connection.username || '') : ''])
 
       function updateConnection(name, value) {
         setForm(function (previous) {
@@ -3513,12 +3602,8 @@ window.__ModuleLoader__.load({
 
       async function runConnectionAction(key, action) {
         if (!validateConnection()) return
-        const result = await runAction(key, action, connectionPayload())
-        if (result && action === 'login') {
-          setForm(function (previous) {
-            return Object.assign({}, previous, { password: '', token: '' })
-          })
-        }
+        await runAction(key, action, connectionPayload())
+        // Keep the entered secrets in the form so the eye toggle can reveal them again.
       }
 
       function saveFlow() {
@@ -3621,23 +3706,23 @@ window.__ModuleLoader__.load({
             error: errors.username,
             autoComplete: 'username',
           }),
-          h(TextField, {
+          h(SecretField, {
+            t: t,
             id: 'glf-conn-password',
             label: t('settings.password'),
             value: form.password,
             onChange: function (value) { updateConnection('password', value) },
-            placeholder: connection ? t('settings.passwordKeep') : '',
+            placeholder: connection && !form.password ? t('settings.passwordKeep') : '',
             error: errors.password,
-            type: 'password',
             autoComplete: 'current-password',
           }),
-          h(TextField, {
+          h(SecretField, {
+            t: t,
             id: 'glf-conn-token',
             label: t('settings.token'),
             value: form.token,
             onChange: function (value) { updateConnection('token', value) },
-            placeholder: connection ? t('settings.passwordKeep') : '',
-            type: 'password',
+            placeholder: connection && !form.token ? t('settings.passwordKeep') : '',
             autoComplete: 'off',
           }),
           h(SwitchField, {

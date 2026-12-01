@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3
+
+- Keep saved password/token values visible in Settings as masked fields with an eye toggle. A new
+  owner-authenticated Host action reveals the stored credentials on demand; normal snapshots never
+  include secrets.
+- Keep entered secrets in the form after saving instead of clearing them.
+
 ## 0.1.2
 
 - Publish the bundle to npm as `dsh-gitlab-flow`; the Add plugin dialog now installs it by bare

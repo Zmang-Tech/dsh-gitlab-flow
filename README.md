@@ -15,8 +15,9 @@ merge — plus the model-facing `gitlab_flow` tool.
 - **Manual branch switching**: the directory field has a branch selector at its top-right (also
   before login), listing local and remote branches.
 - **Connect with a repository URL, username and password** (or a personal access token for 2FA
-  accounts). Passwords/tokens/session cookies are stored only in `ctx.credentials` and never reach
-  the browser.
+  accounts). Passwords/tokens/session cookies are stored in `ctx.credentials`; the settings page can
+  reveal the saved password/token through an owner-authenticated Host action when you click the
+  eye toggle, and normal snapshots never contain them.
 - **Workflow control**: Start flow / Continue after fix / Abort, with inline confirmations.
 - **CI board**: jobs grouped by stage, real-time job logs (2 s polling, ANSI stripped), job
   **cancel / retry / play** actions, pipeline retry.
@@ -205,8 +206,10 @@ though the npm package is installed correctly.
 
 ## Security
 
-Passwords, tokens and session cookies stay in the Host's `ctx.credentials` store and are never sent
-to the browser. Git pushes receive credentials through a temporary `GIT_ASKPASS` wrapper, never on
+Passwords, tokens and session cookies stay in the Host's `ctx.credentials` store; normal snapshots
+never include them. The settings page reads them back through an owner-authenticated Host action only
+so it can show masked fields with an eye toggle. Git pushes receive credentials through a temporary
+`GIT_ASKPASS` wrapper, never on
 the command line. Report vulnerabilities privately via GitHub Security Advisories rather than public
 issues.
 

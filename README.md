@@ -6,6 +6,15 @@ merge — plus the model-facing `gitlab_flow` tool.
 
 [Apache-2.0](LICENSE) · [中文说明](docs/DETAIL.md) · [API contract](docs/CONTRACT.md)
 
+## Screenshot
+
+![GitLab connection screen](https://raw.githubusercontent.com/201831771214/dsh-gitlab-flow/main/images/run.png)
+
+The connection screen: choose a local `git clone`, and the plugin detects its `origin` and
+`.gitlab-ci.yml`, lets you switch branches before login, and keeps the password/token fields masked
+with an eye toggle. After login the same board shows MR-gated pipeline jobs, job logs and build
+artifacts. The repository address in the screenshot is a generic example.
+
 ## What you get
 
 - **Left sidebar GitLab mark** opening a global **GitLab pipelines** board in the main column.

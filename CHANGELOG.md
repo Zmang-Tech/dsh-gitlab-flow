@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4
+
+- Artifact downloads now stream through the browser with a real-time progress bar, transferred
+  bytes, percentage and a cancel action. Uses the File System Access API when available so large
+  build artifacts are written directly to disk; falls back to the browser download when streaming
+  is unavailable.
+
 ## 0.1.3
 
 - Keep saved password/token values visible in Settings as masked fields with an eye toggle. A new

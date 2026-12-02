@@ -24,7 +24,9 @@ merge — plus the model-facing `gitlab_flow` tool.
 - **Local smoke test**: run the configured command in the local checkout, read the full log and
   exit code, or let the workflow run it before committing.
 - **Artifacts**: per-job `artifacts.zip` downloads (proxied by the Host so the browser never receives
-  a GitLab token); report artifacts such as JUnit/coverage link to their GitLab job page.
+  a GitLab token) with a real-time progress bar, transferred bytes, percentage and cancel; large
+  artifacts stream to disk through the File System Access API. Report artifacts such as
+  JUnit/coverage link to their GitLab job page.
 - **Merge request**: MR state, conflicts, pipeline status, build-gated manual merge and automatic
   merge after the build job succeeds.
 - **Settings**: local repo path, branches, smoke command/timeout, functional/full stage names,

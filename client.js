@@ -228,6 +228,14 @@ window.__ModuleLoader__.load({
       'artifacts.downloadAll': '下载全部产物（zip）',
       'artifacts.stage': '阶段',
       'artifacts.downloadLabel': '下载 {filename}',
+      'artifacts.downloading': '下载中…',
+      'artifacts.preparingDownload': '准备下载…',
+      'artifacts.downloadProgress': '下载中 {percent}% · {loaded} / {total}',
+      'artifacts.downloadUnknown': '下载中 · 已下载 {loaded}',
+      'artifacts.downloadDone': '已完成 · {loaded}',
+      'artifacts.downloadFailed': '下载失败：{message}',
+      'artifacts.downloadFallback': '浏览器不支持带进度下载，已交给浏览器默认下载',
+      'artifacts.cancelDownload': '取消下载',
       'artifacts.neverExpire': '不过期',
       'artifacts.rowMeta': '大小 {size} · 过期 {expire}',
       'settings.connectionTitle': '连接设置',
@@ -486,6 +494,14 @@ window.__ModuleLoader__.load({
       'artifacts.downloadAll': 'Download all artifacts (zip)',
       'artifacts.stage': 'Stage',
       'artifacts.downloadLabel': 'Download {filename}',
+      'artifacts.downloading': 'Downloading…',
+      'artifacts.preparingDownload': 'Preparing download…',
+      'artifacts.downloadProgress': 'Downloading {percent}% · {loaded} / {total}',
+      'artifacts.downloadUnknown': 'Downloading · {loaded} received',
+      'artifacts.downloadDone': 'Completed · {loaded}',
+      'artifacts.downloadFailed': 'Download failed: {message}',
+      'artifacts.downloadFallback': 'This browser cannot stream with progress; the browser download has started.',
+      'artifacts.cancelDownload': 'Cancel download',
       'artifacts.neverExpire': 'No expiry',
       'artifacts.rowMeta': 'Size {size} · expires {expire}',
       'settings.connectionTitle': 'Connection',
@@ -1407,6 +1423,51 @@ window.__ModuleLoader__.load({
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+.glf-download-control {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 150px;
+  max-width: 260px;
+}
+.glf-download-control .glf-btn {
+  width: 100%;
+}
+.glf-progress-track {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--glf-layer-3);
+}
+.glf-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--glf-accent);
+  transition: width 120ms linear;
+}
+.glf-progress-fill.glf-progress-indeterminate {
+  width: 35%;
+  animation: glf-progress-slide 1.1s ease-in-out infinite;
+}
+@keyframes glf-progress-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(320%); }
+}
+.glf-progress-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--glf-text-3);
+  overflow-wrap: anywhere;
+}
+.glf-progress-text.is-error {
+  color: var(--glf-err);
 }
 .glf-mr-top {
   display: flex;
@@ -3380,6 +3441,224 @@ window.__ModuleLoader__.load({
     // ---------------------------------------------------------------------------
     // Build artifacts tab.
     // ---------------------------------------------------------------------------
+    function filenameFromDisposition(value) {
+      if (typeof value !== 'string' || !value) return ''
+      const encoded = /filename\*=UTF-8''([^;]+)/i.exec(value)
+      if (encoded) {
+        try { return decodeURIComponent(encoded[1]) } catch { /* fall through */ }
+      }
+      const quoted = /filename="([^"]+)"/i.exec(value)
+      if (quoted) return quoted[1]
+      const bare = /filename=([^;]+)/i.exec(value)
+      return bare ? bare[1].trim() : ''
+    }
+
+    /** Streams one artifact through fetch so the card can show real progress. */
+    /**
+     * Open a streaming sink for a download: the File System Access picker when
+     * available, otherwise the Origin Private File System so large artifacts
+     * never have to sit in browser memory. Returns null when neither exists.
+     */
+    async function openArtifactSink(filename) {
+      const suggested = String(filename || ('artifact' + '.bin'))
+      if (typeof window !== 'undefined' && window.isSecureContext && typeof window.showSaveFilePicker === 'function') {
+        let handle = null
+        try {
+          handle = await window.showSaveFilePicker({ suggestedName: suggested })
+        } catch (cause) {
+          if (cause && cause.name === 'AbortError') return { canceled: true }
+          handle = null
+        }
+        if (handle) {
+          const writable = await handle.createWritable()
+          return {
+            writable: writable,
+            finish: async function () { await writable.close() },
+            abort: async function () { try { await writable.abort() } catch { /* already closed */ } },
+          }
+        }
+      }
+      try {
+        if (typeof navigator === 'undefined' || !navigator.storage || typeof navigator.storage.getDirectory !== 'function') return null
+        const root = await navigator.storage.getDirectory()
+        const safe = suggested.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(-160) || ('artifact' + '.bin')
+        const entryName = 'glf-' + Date.now() + '-' + safe
+        const handle = await root.getFileHandle(entryName, { create: true })
+        const writable = await handle.createWritable()
+        return {
+          writable: writable,
+          finish: async function () {
+            await writable.close()
+            const file = await handle.getFile()
+            const href = URL.createObjectURL(file)
+            const anchor = document.createElement('a')
+            anchor.href = href
+            anchor.download = suggested
+            anchor.rel = 'noopener'
+            anchor.click()
+            setTimeout(function () {
+              URL.revokeObjectURL(href)
+              root.removeEntry(entryName).catch(function () {})
+            }, 60000)
+          },
+          abort: async function () {
+            try { await writable.abort() } catch { /* already closed */ }
+            try { await root.removeEntry(entryName) } catch { /* already removed */ }
+          },
+        }
+      } catch {
+        return null
+      }
+    }
+
+    /** Streams one artifact through fetch so the card can show real progress. */
+    function ArtifactDownloadButton(props) {
+      const { t, jobId, artifactPath, fallbackName, totalHint, label, ariaLabel } = props
+      const [state, setState] = useState(null)
+      const abortRef = useRef(null)
+      const sinkRef = useRef(null)
+      const mountedRef = useRef(true)
+
+      useEffect(function () {
+        mountedRef.current = true
+        return function () {
+          mountedRef.current = false
+          if (abortRef.current) abortRef.current.abort()
+          if (sinkRef.current) {
+            try { void sinkRef.current.abort() } catch { /* already closed */ }
+          }
+        }
+      }, [])
+
+      function update(next) {
+        if (mountedRef.current) setState(next)
+      }
+
+      function startDefaultDownload() {
+        const anchor = document.createElement('a')
+        anchor.href = artifactHref(jobId, artifactPath)
+        anchor.download = fallbackName
+        anchor.rel = 'noopener'
+        anchor.click()
+      }
+
+      async function start() {
+        if (state && (state.status === 'preparing' || state.status === 'downloading')) return
+        update({ status: 'preparing', loaded: 0, total: totalHint || 0 })
+        let sink = null
+        try {
+          sink = await openArtifactSink(fallbackName)
+          if (sink && sink.canceled) { update(null); return }
+          if (!sink) {
+            startDefaultDownload()
+            update({ status: 'fallback', loaded: 0, total: totalHint || 0 })
+            return
+          }
+          sinkRef.current = sink
+          const controller = new AbortController()
+          abortRef.current = controller
+          const response = await fetch(artifactHref(jobId, artifactPath), {
+            signal: controller.signal,
+            cache: 'no-store',
+          })
+          if (!response.ok) {
+            let message = 'HTTP ' + response.status
+            try {
+              const body = await response.json()
+              if (body && body.error && body.error.message) message = body.error.message
+            } catch { /* binary or empty error body */ }
+            throw new Error(message)
+          }
+          const filename = filenameFromDisposition(response.headers.get('content-disposition')) || fallbackName
+          const headerTotal = Number(response.headers.get('content-length')) || 0
+          const total = headerTotal || totalHint || 0
+          if (!response.body || typeof response.body.getReader !== 'function') {
+            await sink.abort()
+            sinkRef.current = null
+            startDefaultDownload()
+            update({ status: 'fallback', loaded: 0, total: total })
+            return
+          }
+          const reader = response.body.getReader()
+          let loaded = 0
+          let lastPaint = 0
+          update({ status: 'downloading', loaded: 0, total: total })
+          for (;;) {
+            const step = await reader.read()
+            if (step.done) break
+            const chunk = step.value
+            if (!chunk) continue
+            loaded += chunk.byteLength
+            await sink.writable.write(chunk)
+            const now = Date.now()
+            if (now - lastPaint > 100) {
+              lastPaint = now
+              update({ status: 'downloading', loaded: loaded, total: total })
+            }
+          }
+          await sink.finish()
+          sinkRef.current = null
+          abortRef.current = null
+          update({ status: 'done', loaded: loaded, total: total, filename: filename })
+        } catch (cause) {
+          if (sink) {
+            try { await sink.abort() } catch { /* already closed */ }
+            sinkRef.current = null
+          }
+          abortRef.current = null
+          if (cause && cause.name === 'AbortError') { update(null); return }
+          update({ status: 'error', loaded: 0, total: totalHint || 0, error: cause && cause.message ? String(cause.message) : t('error.unknown') })
+        }
+      }
+
+      function cancel() {
+        if (abortRef.current) abortRef.current.abort()
+        if (sinkRef.current) {
+          try { void sinkRef.current.abort() } catch { /* already closed */ }
+          sinkRef.current = null
+        }
+        update(null)
+      }
+
+      const downloading = !!(state && (state.status === 'preparing' || state.status === 'downloading'))
+      const total = state && state.total ? state.total : 0
+      const percent = total > 0 && state.loaded > 0 ? Math.min(100, Math.round((state.loaded / total) * 100)) : null
+      const determinate = !!(state && (state.status === 'downloading' || state.status === 'done') && percent !== null)
+      let text = ''
+      if (state) {
+        if (state.status === 'error') text = t('artifacts.downloadFailed', { message: state.error })
+        else if (state.status === 'fallback') text = t('artifacts.downloadFallback')
+        else if (state.status === 'preparing') text = t('artifacts.preparingDownload')
+        else if (state.status === 'done') text = t('artifacts.downloadDone', { loaded: formatBytes(t, state.loaded) })
+        else if (percent === null) text = t('artifacts.downloadUnknown', { loaded: formatBytes(t, state.loaded) })
+        else text = t('artifacts.downloadProgress', {
+          percent: String(percent),
+          loaded: formatBytes(t, state.loaded),
+          total: formatBytes(t, total),
+        })
+      }
+      return h('div', { className: 'glf-download-control' },
+        h('button', {
+          type: 'button',
+          className: 'glf-btn glf-btn-sm',
+          disabled: downloading,
+          'aria-label': ariaLabel,
+          onClick: function () { void start() },
+        }, downloading ? t('artifacts.downloading') : label),
+        state
+          ? h('div', { className: 'glf-progress-track', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total > 0 ? 100 : undefined, 'aria-valuenow': percent === null ? undefined : percent, 'aria-label': t('artifacts.downloading') },
+            h('div', {
+              className: 'glf-progress-fill' + (determinate ? '' : ' glf-progress-indeterminate'),
+              style: determinate ? { width: String(state.status === 'done' ? 100 : percent) + '%' } : undefined,
+            }))
+          : null,
+        state
+          ? h('div', { className: 'glf-progress-text' + (state.status === 'error' ? ' is-error' : '') },
+            h('span', null, text),
+            downloading ? h('button', { type: 'button', className: 'glf-link-btn', onClick: cancel }, t('artifacts.cancelDownload')) : null)
+          : null)
+    }
+
     function ArtifactsTab(props) {
       const { t, snapshot } = props
       const artifacts = Array.isArray(snapshot && snapshot.artifacts) ? snapshot.artifacts : []
@@ -3426,12 +3705,15 @@ window.__ModuleLoader__.load({
           actions: [
             group.status ? h(StatusChip, { key: 'status', t: t, status: group.status }) : null,
             zipAvailable
-              ? h('a', {
+              ? h(ArtifactDownloadButton, {
                 key: 'zip',
-                className: 'glf-btn glf-btn-sm',
-                href: artifactHref(group.jobId, ''),
-                download: '',
-              }, t('artifacts.downloadAll'))
+                t: t,
+                jobId: group.jobId,
+                artifactPath: '',
+                fallbackName: (job.artifactsFile && job.artifactsFile.filename) || ('job-' + group.jobId + '-artifacts.zip'),
+                totalHint: (job.artifactsFile && job.artifactsFile.size) || 0,
+                label: t('artifacts.downloadAll'),
+              })
               : null,
           ].filter(Boolean),
         }, h('ul', { className: 'glf-art-list' }, group.items.map(function (item, itemIndex) {
@@ -3444,12 +3726,15 @@ window.__ModuleLoader__.load({
               h('span', { className: 'glf-hint' }, t('artifacts.rowMeta', { size: sizeText, expire: expireText }))),
             h('div', { className: 'glf-art-actions' },
               item.path === ''
-                ? h('a', {
-                  className: 'glf-btn glf-btn-sm',
-                  href: artifactHref(group.jobId, ''),
-                  download: item.filename || '',
-                  'aria-label': t('artifacts.downloadLabel', { filename: filename }),
-                }, t('artifacts.download'))
+                ? h(ArtifactDownloadButton, {
+                  t: t,
+                  jobId: group.jobId,
+                  artifactPath: '',
+                  fallbackName: item.filename || ('job-' + group.jobId + '-artifacts.zip'),
+                  totalHint: item.size || 0,
+                  label: t('artifacts.download'),
+                  ariaLabel: t('artifacts.downloadLabel', { filename: filename }),
+                })
                 : h('a', {
                   className: 'glf-btn glf-btn-sm',
                   href: item.webUrl || '#',

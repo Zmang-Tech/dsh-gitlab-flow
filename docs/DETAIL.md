@@ -29,7 +29,7 @@ plugin_manager install_bundle target = "dsh-gitlab-flow"
 如果希望安装最新源码而不是 npm 发布版，可以在「包名或地址」输入 GitHub 仓库地址：
 
 ```text
-https://github.com/201831771214/dsh-gitlab-flow
+https://github.com/Zmang-Tech/dsh-gitlab-flow
 ```
 
 「安装源」只决定 npm 依赖从哪个源下载；本插件没有 npm 依赖，镜像源不能代替 GitHub 仓库本身的访问。GitHub 无法访问时，请改用 npm、Release ZIP 或本地克隆目录。
@@ -37,18 +37,18 @@ https://github.com/201831771214/dsh-gitlab-flow
 Agent 会话中对应的目标为：
 
 ```text
-plugin_manager install_bundle target = "https://github.com/201831771214/dsh-gitlab-flow"
+plugin_manager install_bundle target = "https://github.com/Zmang-Tech/dsh-gitlab-flow"
 ```
 
 ### 方式三：Release ZIP
 
-从 [GitHub Releases](https://github.com/201831771214/dsh-gitlab-flow/releases) 下载
+从 [GitHub Releases](https://github.com/Zmang-Tech/dsh-gitlab-flow/releases) 下载
 `dsh-gitlab-flow-<version>.zip`，解压后得到 `dsh-gitlab-flow-<version>/` 目录，再在 **插件 → 添加插件** 中选择该目录。
 
 ### 方式四：本地克隆
 
 ```bash
-git clone https://github.com/201831771214/dsh-gitlab-flow.git
+git clone https://github.com/Zmang-Tech/dsh-gitlab-flow.git
 ```
 
 在 **插件 → 添加插件** 中选择克隆目录，或在 Agent 会话中执行 `plugin_manager install_bundle`，目标填克隆目录的绝对路径。安装后刷新 Web GUI。

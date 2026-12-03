@@ -8,7 +8,7 @@ merge — plus the model-facing `gitlab_flow` tool.
 
 ## Screenshot
 
-![GitLab connection screen](https://raw.githubusercontent.com/201831771214/dsh-gitlab-flow/main/images/run.png)
+![GitLab connection screen](https://raw.githubusercontent.com/Zmang-Tech/dsh-gitlab-flow/main/images/run.png)
 
 The connection screen: choose a local `git clone`, and the plugin detects its `origin` and
 `.gitlab-ci.yml`, lets you switch branches before login, and keeps the password/token fields masked
@@ -81,7 +81,7 @@ you want the latest source instead of the npm release:
 2. Paste the repository address into **包名或地址 / Package or address**:
 
    ```text
-   https://github.com/201831771214/dsh-gitlab-flow
+   https://github.com/Zmang-Tech/dsh-gitlab-flow
    ```
 
 3. Leave **安装源 / Install source** at the default (or choose the mainland-China mirror). The
@@ -94,7 +94,7 @@ you want the latest source instead of the npm release:
 The same GitHub address works with the agent tool:
 
 ```text
-plugin_manager install_bundle target = "https://github.com/201831771214/dsh-gitlab-flow"
+plugin_manager install_bundle target = "https://github.com/Zmang-Tech/dsh-gitlab-flow"
 ```
 
 If GitHub is unreachable from your network, use npm above, the release ZIP, or a locally cloned
@@ -103,7 +103,7 @@ directory below.
 ### From a git checkout (recommended for development)
 
 ```bash
-git clone https://github.com/201831771214/dsh-gitlab-flow.git
+git clone https://github.com/Zmang-Tech/dsh-gitlab-flow.git
 ```
 
 Then in DSH open **Plugins → Add plugin** and select the cloned directory, or from an agent session:
@@ -118,7 +118,7 @@ after installation.
 ### From the release zip
 
 Download `dsh-gitlab-flow-<version>.zip` from
-[GitHub Releases](https://github.com/201831771214/dsh-gitlab-flow/releases), unpack it, and add the
+[GitHub Releases](https://github.com/Zmang-Tech/dsh-gitlab-flow/releases), unpack it, and add the
 extracted `dsh-gitlab-flow-<version>/` folder in **Plugins → Add plugin**. The zip contains the
 runtime files listed in `package.json` (no tests or repository metadata).
 

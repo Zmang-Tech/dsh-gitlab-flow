@@ -1,6 +1,6 @@
 {
   "name": "dsh-gitlab-flow",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "GitLab 流水线看板与全流程交付：本地烟测、提交推送、合并请求、CI 测试/出包、构建产物下载与自动合并。",
   "license": "Apache-2.0",
   "author": "CrazyNET",
@@ -10,13 +10,13 @@
   "publishConfig": {
     "access": "public"
   },
-  "homepage": "https://github.com/201831771214/dsh-gitlab-flow#readme",
+  "homepage": "https://github.com/Zmang-Tech/dsh-gitlab-flow#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/201831771214/dsh-gitlab-flow.git"
+    "url": "git+https://github.com/Zmang-Tech/dsh-gitlab-flow.git"
   },
   "bugs": {
-    "url": "https://github.com/201831771214/dsh-gitlab-flow/issues"
+    "url": "https://github.com/Zmang-Tech/dsh-gitlab-flow/issues"
   },
   "keywords": [
     "deepseek-harness",

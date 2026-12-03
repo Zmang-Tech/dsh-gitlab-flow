@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.7
+
+- Moved the repository to **Zmang-Tech/dsh-gitlab-flow**; package, README and documentation links
+  now point to the new organization.
+- CI runs on both `main` and `dev`.
+- Carries forward the **CrazyNET** package author from 0.1.6.
+
 ## 0.1.6
 
 - Set the package author to **CrazyNET**.

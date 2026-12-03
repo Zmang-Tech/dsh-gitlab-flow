@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5
+
+- A refresh now replaces the previous read diagnostics instead of appending to them. A successful
+  refresh clears stale socket errors, repeated failures are deduplicated, and the diagnostics
+  banner can be dismissed until a new error appears.
+
 ## 0.1.4
 
 - Artifact downloads now stream through the browser with a real-time progress bar, transferred

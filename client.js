@@ -149,6 +149,7 @@ window.__ModuleLoader__.load({
       'overview.awaitingHint': '修复代码后点“继续修复并重试”，插件会自动提交、推送并重新触发 CI；也可以“放弃并重新开始”整条流程。',
       'diagnostics.title': 'GitLab 读取诊断',
       'diagnostics.hint': '最近一次读取出现以下问题，看板数据可能不是最新；请检查网络、凭据或 GitLab 权限。',
+      'diagnostics.dismiss': '隐藏诊断',
       'overview.smokeTitle': '本地烟测',
       'overview.smokeViewFull': '查看完整日志',
       'overview.smokeExit': '退出码 {code}',
@@ -415,6 +416,7 @@ window.__ModuleLoader__.load({
       'overview.awaitingHint': 'After fixing the code, choose Continue: the plugin commits, pushes, and re-runs CI automatically. You can also discard the run and restart.',
       'diagnostics.title': 'GitLab read diagnostics',
       'diagnostics.hint': 'The latest read reported these issues; board data may be stale. Check the network, credentials, or GitLab permissions.',
+      'diagnostics.dismiss': 'Dismiss',
       'overview.smokeTitle': 'Local smoke',
       'overview.smokeViewFull': 'View full log',
       'overview.smokeExit': 'Exit code {code}',
@@ -3090,6 +3092,7 @@ window.__ModuleLoader__.load({
     function OverviewTab(props) {
       const { t, snapshot, busy, confirm, runAction, notify, goToTab } = props
       const [selectedJobId, setSelectedJobId] = useState(null)
+      const [dismissedDiagnostics, setDismissedDiagnostics] = useState('')
       const workflow = snapshot && snapshot.workflow ? snapshot.workflow : {}
       const config = snapshot && snapshot.config ? snapshot.config : {}
       const pipeline = snapshot && snapshot.pipeline ? snapshot.pipeline : null
@@ -3287,7 +3290,11 @@ window.__ModuleLoader__.load({
         : null
 
       const diagnostics = snapshot && Array.isArray(snapshot.diagnostics) ? snapshot.diagnostics : []
-      const diagnosticsBanner = diagnostics.length
+      const diagnosticsSignature = diagnostics.map(function (item) {
+        return (item && item.at ? String(item.at) : '') + '|' + (item && item.level ? item.level : '') + '|' + (item && item.message ? item.message : '')
+      }).join('\n')
+      const showDiagnostics = diagnostics.length > 0 && diagnosticsSignature !== dismissedDiagnostics
+      const diagnosticsBanner = showDiagnostics
         ? h('div', { key: 'diagnostics', className: 'glf-banner glf-banner-error', role: 'status' },
           h('div', { className: 'glf-banner-main' },
             h('strong', { className: 'glf-banner-title' }, t('diagnostics.title')),
@@ -3295,7 +3302,12 @@ window.__ModuleLoader__.load({
             h('ul', { className: 'glf-diag-list' }, diagnostics.slice(-6).map(function (item, index) {
               return h('li', { key: 'diag-' + index, className: 'glf-banner-text' },
                 (item && item.level === 'error' ? '✕ ' : '! ') + (item && item.message ? item.message : ''))
-            }))))
+            })),
+            h('button', {
+              type: 'button',
+              className: 'glf-link-btn',
+              onClick: function () { setDismissedDiagnostics(diagnosticsSignature) },
+            }, t('diagnostics.dismiss'))))
         : null
 
       const pipelineCard = h(PipelineCard, {

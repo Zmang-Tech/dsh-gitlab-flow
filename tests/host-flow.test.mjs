@@ -314,6 +314,35 @@ test('host: origin mismatch is rejected before pushing', { timeout: 60000 }, asy
   }
 })
 
+test('host: read diagnostics are deduplicated and cleared by a successful refresh', { timeout: 30000 }, async () => {
+  const mock = await startMockGitLab({ scenario: 'success' })
+  const repo = createRepo()
+  const { engine } = await createEngine()
+  try {
+    await engine.login({
+      repoUrl: `${mock.url}/group/demo.git`,
+      username: 'dev',
+      token: 'mock-pat',
+      repoPath: repo.dir,
+      smokeCommand: 'node smoke.js',
+    })
+    const original = engine.client.getProject.bind(engine.client)
+    engine.client.getProject = async () => { throw new Error('socket hang up') }
+    const failed = await engine.snapshot(true)
+    assert.equal(failed.diagnostics.length, 1)
+    assert.match(failed.diagnostics[0].message, /socket hang up/)
+    const failedAgain = await engine.snapshot(true)
+    assert.equal(failedAgain.diagnostics.length, 1)
+    engine.client.getProject = original
+    const recovered = await engine.snapshot(true)
+    assert.equal(recovered.diagnostics.length, 0)
+  } finally {
+    engine.dispose()
+    repo.cleanup()
+    await mock.close()
+  }
+})
+
 test('workspace: remote detection, branch inventory and manual switching', { timeout: 30000 }, async () => {
   assert.deepEqual(remoteToRepoLocation('https://gitlab.example.com/group/sub/proj.git'), {
     repoUrl: 'https://gitlab.example.com/group/sub/proj',
